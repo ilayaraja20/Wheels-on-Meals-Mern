@@ -1,0 +1,148 @@
+.restaurants-page {
+  min-height: 100vh;
+  padding: 48px 20px 60px;
+  background: linear-gradient(180deg, #fffaf6 0%, #f3f6f9 100%);
+}
+
+.restaurants-page__header {
+  width: min(1100px, 100%);
+  margin: 0 auto 42px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.restaurants-page__tag {
+  margin: 0 0 12px;
+  color: #d86127;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.restaurants-page__header h1 {
+  margin: 0 0 14px;
+  color: #17212b;
+  font-size: clamp(2.2rem, 4vw, 3.4rem);
+  text-align: center;
+}
+
+.restaurants-page__subtitle {
+  max-width: 720px;
+  margin: 0 auto;
+  color: #5d6976;
+  line-height: 1.8;
+  font-size: 1rem;
+  text-align: center;
+}
+
+.restaurants-page__grid {
+  width: min(1100px, 100%);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  align-items: stretch;
+}
+
+.restaurants-page__card {
+  width: 100%;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid #e3e9ef;
+  border-radius: 24px;
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.08);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.restaurants-page__card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 22px 44px rgba(15, 23, 42, 0.12);
+}
+
+.restaurants-page__card-image {
+  height: 190px;
+  width: 100%;
+  overflow: hidden;
+  border-bottom: 1px solid #e3e9ef;
+}
+
+.restaurants-page__card-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.restaurants-page__card-content {
+  padding: 22px;
+}
+
+.restaurants-page__card-content h2 {
+  margin: 0 0 8px;
+  color: #17212b;
+  font-size: 1.4rem;
+}
+
+.restaurants-page__cuisine {
+  margin: 0 0 10px;
+  color: #d86127;
+  font-weight: 700;
+}
+
+.restaurants-page__location,
+.restaurants-page__timing,
+.restaurants-page__description {
+  margin: 0 0 12px;
+  color: #5d6976;
+  line-height: 1.7;
+}
+
+.restaurants-page__description {
+  min-height: 84px;
+}
+
+.restaurants-page__button {
+  border: none;
+  border-radius: 999px;
+  padding: 12px 18px;
+  background: linear-gradient(135deg, #ff6b35, #ff9447);
+  color: white;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+  text-decoration: none;
+  display: inline-block;
+}
+
+.restaurants-page__button:hover {
+  transform: translateY(-2px);
+}
+
+.restaurants-page__empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 30px;
+  color: #5d6976;
+  background: white;
+  border-radius: 20px;
+  border: 1px solid #e3e9ef;
+}
+
+@media (max-width: 960px) {
+  .restaurants-page__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  .restaurants-page {
+    padding: 32px 14px 40px;
+  }
+
+  .restaurants-page__grid {
+    grid-template-columns: 1fr;
+  }
+}

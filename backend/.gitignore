@@ -1,0 +1,27 @@
+# dependencies 
+**/node_modules/
+
+#environment files
+.env
+**/.env
+.env.*
+**/.env.*
+
+# build output
+dist/
+build/
+**/dist/
+**/build/
+
+#logs
+*.log
+
+# system/editor files
+.DS_Store 
+Thumbs.db
+.vscode/
+
+#private keys
+*.pem
+*.key
+*.p12

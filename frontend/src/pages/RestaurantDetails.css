@@ -1,0 +1,416 @@
+.restaurant-details-page {
+  min-height: 100vh;
+  background: linear-gradient(160deg, #f4f6f8 0%, #e8edf3 100%);
+  padding: 32px 16px;
+}
+
+.restaurant-details-shell {
+  max-width: 1240px;
+  margin: 0 auto;
+}
+
+.restaurant-details-loading {
+  padding: 40px;
+  text-align: center;
+}
+
+.app-navbar {
+  background: #fff;
+  border: 1px solid #e3e9ef;
+  border-radius: 14px;
+  margin-bottom: 18px;
+  overflow-x: auto;
+}
+
+.navbar-tabs {
+  display: flex;
+  min-width: max-content;
+}
+
+.navbar-tab {
+  border: none;
+  background: transparent;
+  padding: 14px 22px;
+  font-weight: 700;
+  color: #475569;
+  cursor: pointer;
+  border-bottom: 3px solid transparent;
+}
+
+.navbar-tab.active {
+  color: #0f172a;
+  border-bottom-color: #ff6b35;
+}
+
+.search-section {
+  margin-bottom: 20px;
+}
+
+.search-container {
+  background: #fff;
+  border: 1px solid #e3e9ef;
+  border-radius: 14px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.search-icon {
+  color: #64748b;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.search-input {
+  border: none;
+  outline: none;
+  background: transparent;
+  width: 100%;
+  font: inherit;
+  color: #0f172a;
+}
+
+.content-section {
+  display: none;
+  background: #fff;
+  border: 1px solid #e3e9ef;
+  border-radius: 16px;
+  padding: 22px;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.06);
+}
+
+.content-section.active {
+  display: block;
+}
+
+.section-header {
+  margin-bottom: 20px;
+}
+
+.section-title {
+  margin: 0;
+  color: #0f172a;
+}
+
+.section-subtitle {
+  margin: 8px 0 0;
+  color: #64748b;
+}
+
+.cart-success-message {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #ecfdf3;
+  color: #166534;
+  font-weight: 600;
+}
+
+.menu-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 18px;
+}
+
+.menu-card {
+  border: 1px solid #e3e9ef;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.menu-card-image {
+  width: 100%;
+  height: 170px;
+  object-fit: cover;
+  display: block;
+  background: #f1f5f9;
+}
+
+.menu-card-content {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.menu-card-title {
+  margin: 0 0 6px;
+  color: #0f172a;
+}
+
+.menu-card-category {
+  margin: 0 0 8px;
+  color: #d86127;
+  font-weight: 700;
+}
+
+.menu-card-description {
+  margin: 0 0 12px;
+  color: #64748b;
+  line-height: 1.45;
+  min-height: 42px;
+}
+
+.menu-card-footer {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.menu-card-price {
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.add-to-cart-btn {
+  border: none;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #ff6b35, #ff9447);
+  color: #fff;
+  font-weight: 700;
+  padding: 8px 14px;
+  cursor: pointer;
+}
+
+.booking-menu-section {
+  margin-bottom: 20px;
+}
+
+.booking-menu-title {
+  margin: 0;
+}
+
+.booking-menu-subtitle {
+  margin: 8px 0 12px;
+  color: #64748b;
+}
+
+.booking-menu-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 14px;
+}
+
+.booking-menu-card {
+  border: 1px solid #e3e9ef;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+}
+
+.booking-menu-card-image {
+  width: 100%;
+  height: 140px;
+  object-fit: cover;
+  display: block;
+  background: #f1f5f9;
+}
+
+.booking-menu-card-content {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+}
+
+.booking-menu-card-title {
+  margin: 0;
+}
+
+.booking-menu-card-category {
+  margin: 0;
+  color: #d86127;
+  font-weight: 700;
+}
+
+.booking-menu-card-description {
+  margin: 0;
+  color: #64748b;
+  min-height: 40px;
+}
+
+.booking-menu-card-footer {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.booking-menu-card-price {
+  font-weight: 700;
+}
+
+.quantity-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.quantity-btn {
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  width: 28px;
+  height: 28px;
+  background: #fff;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.booking-cart-summary {
+  margin-bottom: 18px;
+  border: 1px solid #e3e9ef;
+  border-radius: 12px;
+  padding: 14px;
+  background: #f8fafc;
+}
+
+.booking-cart-title {
+  margin: 0 0 8px;
+}
+
+.booking-cart-items {
+  display: grid;
+  gap: 8px;
+}
+
+.booking-cart-item {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 10px;
+  color: #334155;
+}
+
+.booking-cart-total {
+  margin-top: 12px;
+  font-weight: 700;
+}
+
+.booking-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.form-label {
+  margin-bottom: 6px;
+  color: #334155;
+  font-weight: 600;
+}
+
+.form-input {
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font: inherit;
+}
+
+.form-input:focus {
+  outline: none;
+  border-color: #ff7d4a;
+  box-shadow: 0 0 0 3px rgba(255, 125, 74, 0.15);
+}
+
+.book-table-btn {
+  border: none;
+  border-radius: 100px;
+  size: 100px;
+  background: linear-gradient(135deg, #ff6b35, #ff9447);
+  color: #fff;
+  font-weight: 700;
+  padding: 20px 30px;
+  cursor: pointer;
+}
+
+.book-table-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.book-room-btn {
+  padding: 9px 14px;
+  font-size: 0.9rem;
+}
+
+.review-form-container,
+.existing-reviews {
+  margin-top: 24px;
+  border: 1px solid #e3e9ef;
+  border-radius: 12px;
+  padding: 16px;
+  background: #fff;
+}
+
+.review-lock-message {
+  margin: 0 0 12px;
+  color: #9a3412;
+  background: #fff7ed;
+  border: 1px solid #fed7aa;
+  border-radius: 10px;
+  padding: 10px;
+  font-weight: 600;
+}
+
+.reviews-list {
+  display: grid;
+  gap: 12px;
+}
+
+.review-card {
+  border: 1px solid #e3e9ef;
+  border-radius: 10px;
+  padding: 12px;
+  background: #f8fafc;
+}
+
+.review-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.review-rating {
+  color: #d97706;
+}
+
+.review-date,
+.review-comment {
+  color: #475569;
+}
+
+.empty-state {
+  padding: 24px 8px;
+  text-align: center;
+  color: #64748b;
+}
+
+@media (max-width: 720px) {
+  .restaurant-details-page {
+    padding: 20px 10px;
+  }
+
+  .content-section {
+    padding: 16px;
+  }
+
+  .menu-grid,
+  .booking-menu-grid {
+    grid-template-columns: 1fr;
+  }
+}
