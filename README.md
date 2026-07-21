@@ -88,10 +88,31 @@ npm run dev
 ```
 
 ---
-
 ## 📷 Screenshots
 
-(Add your screenshots here after uploading them.)
+### 🏠 Home Page
+![Home](Home.png)
+
+### ✨ Features
+![Features](Features.png)
+
+### 🔐 Login
+![Login](Login.png)
+
+### 📝 Registration
+![Register](Register.png)
+
+### 👤 User Dashboard
+![User Dashboard](UserDashboard.png)
+
+### 🔍 Explore Restaurants
+![Explore Restaurants](ExploreRestaurants.png)
+
+### 🏪 Owner Dashboard
+![Owner Dashboard](OwnerDashboard.png)
+
+### 🍽️ Restaurant Details
+![Restaurant Details](RestaurantDetails.png)
 
 ---
 
