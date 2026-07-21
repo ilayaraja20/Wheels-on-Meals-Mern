@@ -103,18 +103,19 @@ npm run dev
 ![Register](Register.png)
 
 ### 👤 User Dashboard
-![User Dashboard](UserDashboard.png)
+![User Dashboard](User-Dashboard.png)
 
 ### 🔍 Explore Restaurants
-![Explore Restaurants](ExploreRestaurants.png)
+![Explore Restaurants](Explore-Restaurant.png)
 
 ### 🏪 Owner Dashboard
-![Owner Dashboard](OwnerDashboard.png)
+![Owner Dashboard](owner-dashboard.png)
 
-### 🍽️ Restaurant Details
-![Restaurant Details](RestaurantDetails.png)
+### 🍽️ Add Menu
+![Add Menu](Add-Menu.png)
 
----
+### 🛠️ Admin Dashboard
+![Admin Dashboard](Admin-Dashboard.png)
 
 ## 🔮 Future Enhancements
 
