@@ -15,7 +15,12 @@ module.exports = {
   JWT_EXPIRE: process.env.JWT_EXPIRE || '7d',
   
   // CORS
-  CORS_ORIGIN: process.env.CORS_ORIGIN || ['http://localhost:5173', 'http://localhost:5174'],
+ CORS_ORIGIN: process.env.CORS_ORIGIN
+  ? process.env.CORS_ORIGIN.split(",").map(origin => origin.trim())
+  : [
+      "http://localhost:5173",
+      "http://localhost:5174"
+    ],
   
   // Security
   BCRYPT_ROUNDS: parseInt(process.env.BCRYPT_ROUNDS) || 12,
