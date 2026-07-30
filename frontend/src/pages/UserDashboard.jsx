@@ -15,7 +15,7 @@ function UserDashboard() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
-  const [activeSection, setActiveSection] = useState("profile");
+  const [activeSection, setActiveSection] = useState("explore");
   const [userBookings, setUserBookings] = useState([]);
   const [roomBookings, setRoomBookings] = useState([]);
   const [userReviews, setUserReviews] = useState([]);
