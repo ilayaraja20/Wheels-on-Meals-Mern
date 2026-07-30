@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useLocation, useParams } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
+import API from "../api/axios";
 import "./RestaurantDetails.css";
 
 function RestaurantDetails() {
@@ -146,16 +147,12 @@ function RestaurantDetails() {
 
     try {
       const [tableResponse, roomResponse] = await Promise.all([
-        fetch("http://localhost:5000/api/bookings/user", {
-          headers: { Authorization: `Bearer ${token}` }
-        }),
-        fetch("http://localhost:5000/api/room-bookings/user", {
-          headers: { Authorization: `Bearer ${token}` }
-        })
+        API.get("/bookings/user"),
+        API.get("/room-bookings/user")
       ]);
 
-      const tableBookings = tableResponse.ok ? await tableResponse.json() : [];
-      const roomBookings = roomResponse.ok ? await roomResponse.json() : [];
+      const tableBookings = Array.isArray(tableResponse.data) ? tableResponse.data : [];
+      const roomBookings = Array.isArray(roomResponse.data) ? roomResponse.data : [];
 
       const hasCompletedTableBooking =
         Array.isArray(tableBookings) &&
@@ -196,16 +193,16 @@ function RestaurantDetails() {
   useEffect(() => {
     async function fetchRestaurantDetails() {
       try {
-        const restaurantResponse = await fetch(`http://localhost:5000/api/restaurants/${id}`);
-        const restaurantData = await restaurantResponse.json();
+        const restaurantResponse = await API.get(`/restaurants/${id}`);
+        const restaurantData = restaurantResponse.data;
         setRestaurant(restaurantData);
 
-        const menuResponse = await fetch(`http://localhost:5000/api/menu/public/${restaurantData.ownerId}`);
-        const menuData = await menuResponse.json();
+        const menuResponse = await API.get(`/menu/public/${restaurantData.ownerId}`);
+        const menuData = menuResponse.data;
         setMenuItems(Array.isArray(menuData) ? menuData : []);
 
-        const reviewResponse = await fetch(`http://localhost:5000/api/reviews/${id}`);
-        const reviewData = await reviewResponse.json();
+        const reviewResponse = await API.get(`/reviews/${id}`);
+        const reviewData = reviewResponse.data;
         setReviews(Array.isArray(reviewData) ? reviewData : []);
 
         await checkReviewEligibility(restaurantData._id);
@@ -236,18 +233,10 @@ function RestaurantDetails() {
         totalAmount: selectedItems.reduce((total, item) => total + item.price * item.quantity, 0)
       };
 
-      const response = await fetch("http://localhost:5000/api/bookings/user", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`
-        },
-        body: JSON.stringify(bookingData)
-      });
-
-      const data = await response.json();
-      if (!response.ok) {
-        alert(`Booking failed: ${data.message || "Unknown error"}`);
+      const response = await API.post("/bookings/user", bookingData);
+      const data = response.data;
+      if (!data) {
+        alert("Booking failed: Unknown error");
         return;
       }
 
@@ -267,7 +256,6 @@ function RestaurantDetails() {
 
   async function handleRoomBookingSubmit(event) {
     event.preventDefault();
-    const token = localStorage.getItem("token");
 
     const trimmedForm = {
       customerName: roomBookingForm.customerName?.trim(),
@@ -306,29 +294,22 @@ function RestaurantDetails() {
       const nights = Math.ceil((checkOut - checkIn) / (1000 * 60 * 60 * 24));
       const totalAmount = roomPrices[trimmedForm.roomType] * nights;
 
-      const response = await fetch("http://localhost:5000/api/room-bookings", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`
-        },
-        body: JSON.stringify({
-          customerName: trimmedForm.customerName,
-          customerEmail: trimmedForm.customerEmail,
-          customerPhone: trimmedForm.customerPhone,
-          restaurantId: restaurant._id,
-          roomType: trimmedForm.roomType,
-          checkInDate: trimmedForm.checkInDate,
-          checkOutDate: trimmedForm.checkOutDate,
-          numberofGuests: Number(trimmedForm.numberOfGuests),
-          specialRequests: roomBookingForm.specialRequests?.trim() || "",
-          totalAmount
-        })
+      const response = await API.post("/room-bookings", {
+        customerName: trimmedForm.customerName,
+        customerEmail: trimmedForm.customerEmail,
+        customerPhone: trimmedForm.customerPhone,
+        restaurantId: restaurant._id,
+        roomType: trimmedForm.roomType,
+        checkInDate: trimmedForm.checkInDate,
+        checkOutDate: trimmedForm.checkOutDate,
+        numberofGuests: Number(trimmedForm.numberOfGuests),
+        specialRequests: roomBookingForm.specialRequests?.trim() || "",
+        totalAmount
       });
 
-      const data = await response.json();
-      if (!response.ok) {
-        alert(`Room booking failed: ${data.message || "Unknown error"}`);
+      const data = response.data;
+      if (!data) {
+        alert("Room booking failed: Unknown error");
         return;
       }
 
@@ -362,22 +343,15 @@ function RestaurantDetails() {
     if (!reviewForm.rating || !reviewForm.comment) return;
 
     try {
-      const response = await fetch("http://localhost:5000/api/reviews", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`
-        },
-        body: JSON.stringify({
-          restaurantId: restaurant._id,
-          rating: Number(reviewForm.rating),
-          comment: reviewForm.comment,
-          userName: user?.name || "User"
-        })
+      const response = await API.post("/reviews", {
+        restaurantId: restaurant._id,
+        rating: Number(reviewForm.rating),
+        comment: reviewForm.comment,
+        userName: user?.name || "User"
       });
 
-      const newReview = await response.json();
-      if (!response.ok) return;
+      const newReview = response.data;
+      if (!newReview) return;
 
       setReviews((prev) => [newReview, ...prev]);
       setReviewForm({ rating: "", comment: "" });

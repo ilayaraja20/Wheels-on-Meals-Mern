@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import API from "../api/axios";
 import "./UserDashboard.css";
 
 const sidebarItems = [
@@ -12,7 +13,6 @@ const sidebarItems = [
 
 function UserDashboard() {
   const { user, logout } = useAuth();
-  const token = localStorage.getItem("token");
   const navigate = useNavigate();
 
   const [activeSection, setActiveSection] = useState("profile");
@@ -26,11 +26,8 @@ function UserDashboard() {
 
   async function fetchUserBookings() {
     try {
-      const response = await fetch("http://localhost:5000/api/bookings/user", {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-      const data = await response.json();
-      setUserBookings(Array.isArray(data) ? data : []);
+      const response = await API.get("/bookings/user");
+      setUserBookings(Array.isArray(response.data) ? response.data : []);
     } catch (error) {
       console.log("Error fetching bookings:", error);
     }
@@ -46,7 +43,7 @@ function UserDashboard() {
     if (user?.id) {
       fetchUserBookings();
     }
-  }, [user?.id, token]);
+  }, [user?.id]);
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -56,17 +53,14 @@ function UserDashboard() {
     }, 30000); // Refresh every 30 seconds
 
     return () => clearInterval(interval);
-  }, [user?.id, token]);
+  }, [user?.id]);
 
   // Fetch room bookings
   useEffect(() => {
     async function fetchRoomBookings() {
       try {
-        const response = await fetch("http://localhost:5000/api/room-bookings/user", {
-          headers: { Authorization: `Bearer ${token}` }
-        });
-        const data = await response.json();
-        setRoomBookings(Array.isArray(data) ? data : []);
+        const response = await API.get("/room-bookings/user");
+        setRoomBookings(Array.isArray(response.data) ? response.data : []);
       } catch (error) {
         console.log("Error fetching room bookings:", error);
       }
@@ -75,17 +69,14 @@ function UserDashboard() {
     if (user?.id) {
       fetchRoomBookings();
     }
-  }, [user, token]);
+  }, [user?.id]);
 
   // Fetch user reviews
   useEffect(() => {
     async function fetchUserReviews() {
       try {
-        const response = await fetch(`http://localhost:5000/api/reviews/user/${user.id}`, {
-          headers: { Authorization: `Bearer ${token}` }
-        });
-        const data = await response.json();
-        setUserReviews(Array.isArray(data) ? data : []);
+        const response = await API.get(`/reviews/user/${user.id}`);
+        setUserReviews(Array.isArray(response.data) ? response.data : []);
       } catch (error) {
         console.log("Error fetching reviews:", error);
       }
@@ -94,15 +85,14 @@ function UserDashboard() {
     if (user?.id) {
       fetchUserReviews();
     }
-  }, [user, token]);
+  }, [user?.id]);
 
   // Fetch only approved restaurants
   useEffect(() => {
     async function fetchRestaurants() {
       try {
-        const response = await fetch("http://localhost:5000/api/restaurants?status=approved");
-        const data = await response.json();
-        setAllRestaurants(Array.isArray(data) ? data : []);
+        const response = await API.get("/restaurants?status=approved");
+        setAllRestaurants(Array.isArray(response.data) ? response.data : []);
       } catch (error) {
         console.log("Error fetching restaurants:", error);
       } finally {
@@ -120,12 +110,8 @@ function UserDashboard() {
 
   async function handleCancelBooking(bookingId) {
     try {
-      const response = await fetch(`http://localhost:5000/api/bookings/${bookingId}/cancel`, {
-        method: "PUT",
-        headers: { Authorization: `Bearer ${token}` }
-      });
-
-      if (response.ok) {
+      const response = await API.put(`/bookings/${bookingId}/cancel`);
+      if (response.status === 200 || response.status === 204) {
         setUserBookings(userBookings.filter(booking => booking._id !== bookingId));
         alert("Booking cancelled successfully!");
       }
@@ -136,12 +122,9 @@ function UserDashboard() {
 
   async function handleDeleteReview(reviewId) {
     try {
-      const response = await fetch(`http://localhost:5000/api/reviews/${reviewId}`, {
-        method: "DELETE",
-        headers: { Authorization: `Bearer ${token}` }
-      });
+      const response = await API.delete(`/reviews/${reviewId}`);
 
-      if (response.ok) {
+      if (response.status === 200 || response.status === 204) {
         setUserReviews(userReviews.filter(review => review._id !== reviewId));
         alert("Review deleted successfully!");
       }
@@ -152,12 +135,9 @@ function UserDashboard() {
 
   async function handleCancelRoomBooking(bookingId) {
     try {
-      const response = await fetch(`http://localhost:5000/api/room-bookings/${bookingId}/cancel`, {
-        method: "PUT",
-        headers: { Authorization: `Bearer ${token}` }
-      });
+      const response = await API.put(`/room-bookings/${bookingId}/cancel`);
 
-      if (response.ok) {
+      if (response.status === 200 || response.status === 204) {
         setRoomBookings(roomBookings.filter(booking => booking._id !== bookingId));
         alert("Room booking cancelled successfully!");
       }

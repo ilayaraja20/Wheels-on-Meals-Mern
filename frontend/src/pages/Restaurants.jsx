@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import API from "../api/axios";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import "./Restaurants.css";
@@ -10,9 +11,8 @@ function Restaurants() {
   useEffect(() => {
     async function fetchRestaurants() {
       try {
-        const response = await fetch("http://localhost:5000/api/restaurants?status=approved");
-        const data = await response.json();
-        setRestaurants(data);
+        const { data } = await API.get("/restaurants?status=approved");
+        setRestaurants(Array.isArray(data) ? data : []);
       } catch (error) {
         console.log("Error fetching restaurants:", error);
       }

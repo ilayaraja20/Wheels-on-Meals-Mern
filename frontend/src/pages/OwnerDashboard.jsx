@@ -1,6 +1,7 @@
 import React, { useEffect,useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import API from "../api/axios";
 import "./OwnerDashboard.css";
 
 const sidebarItems = [
@@ -14,7 +15,6 @@ const sidebarItems = [
 
 function OwnerDashboard() {
   const { user, logout } = useAuth();
-  const token =localStorage.getItem("token");
   const navigate = useNavigate();
 
   const [activeSection, setActiveSection] = useState("restaurant");
@@ -43,15 +43,10 @@ function OwnerDashboard() {
   useEffect(() => {
   async function fetchRestaurant() {
     try {
-      const response = await fetch("http://localhost:5000/api/restaurants/my-restaurant", {
-        headers: {
-          Authorization: `Bearer ${token}`
-        }
-      });
+      const response = await API.get("/restaurants/my-restaurant");
+      const data = response.data;
 
-      const data = await response.json();
-
-      if (response.ok && data) {
+      if (data) {
         setRestaurantData(data);
         setRestaurantForm({
           restaurantName: data.restaurantName || "",
@@ -68,20 +63,8 @@ function OwnerDashboard() {
   }
  async function fetchRoomBookings () {
   try{
-    const response = await fetch ("http://localhost:5000/api/room-bookings/owner",{
-      headers : {
-        Authorization : `Bearer ${token}`
-      }
-    });
-    
-    if (!response.ok) {
-      console.error('Failed to fetch room bookings:', response.status);
-      setRoomBookings([]);
-      return;
-    }
-    
-    const data = await response.json();
-    setRoomBookings(Array.isArray(data) ? data : []);
+    const response = await API.get("/room-bookings/owner");
+    setRoomBookings(Array.isArray(response.data) ? response.data : []);
   }catch(error){
     console.error('Error fetching room bookings:', error);
     setRoomBookings([]);
@@ -106,28 +89,22 @@ if (
 }
 
   try {
-    const method = restaurantData ? "PUT" : "POST" ;
-    const url = restaurantData 
-    ?"http://localhost:5000/api/restaurants/my-restaurant" 
-    :"http://localhost:5000/api/restaurants";
-    const response = await fetch (url,{
-      method,
-      headers: {
-        "Content-Type":"application/json",
-        Authorization: `Bearer ${token}`
-      },
-      body: JSON.stringify({
-        restaurantName: restaurantForm.restaurantName,
-        cuisine : restaurantForm.cuisine,
-        location : restaurantForm.location,
-        openingTime : restaurantForm.openingTime,
-        closingTime: restaurantForm.closingTime,
-        imageUrl: restaurantForm.imageUrl,
-        description: restaurantForm.description
-      })
-    });
-    const data = await response.json();
-    if(!response.ok){
+    const payload = {
+      restaurantName: restaurantForm.restaurantName,
+      cuisine : restaurantForm.cuisine,
+      location : restaurantForm.location,
+      openingTime : restaurantForm.openingTime,
+      closingTime: restaurantForm.closingTime,
+      imageUrl: restaurantForm.imageUrl,
+      description: restaurantForm.description
+    };
+
+    const response = restaurantData
+      ? await API.put("/restaurants/my-restaurant", payload)
+      : await API.post("/restaurants", payload);
+
+    const data = response.data;
+    if (!data) {
       return;
     }
     setRestaurantData(data);
@@ -148,13 +125,8 @@ if (
   useEffect(() =>{
     async function fetchMenuItems () {
     try{
-    const response = await fetch(`http://localhost:5000/api/menu/${user.id}`,{
-      headers:{
-        Authorization: `Bearer ${token}`
-      }
-    });
-    const data = await response.json();
-    setMenuItems(data);
+    const response = await API.get(`/menu/${user.id}`);
+    setMenuItems(Array.isArray(response.data) ? response.data : []);
   } catch(error){
   }
 }
@@ -166,13 +138,8 @@ if(user?.id){
   useEffect(() => {
     async function fetchBookings() {
       try {
-        const response = await fetch(`http://localhost:5000/api/bookings/${user.id}`,{
-          headers : {
-            Authorization: `Bearer ${token}`
-          }
-        });
-        const data = await response.json();
-        setTableBookings(data);
+        const response = await API.get(`/bookings/${user.id}`);
+        setTableBookings(Array.isArray(response.data) ? response.data : []);
       } catch (error) {
       }
     }
@@ -188,12 +155,8 @@ useEffect (() =>{
   async function fetchReviews () {
     try {
       if (!restaurantData?._id) return ;
-      const response = await fetch (`http://localhost:5000/api/reviews/${restaurantData._id}`)
-      const data = await response.json();
-      if(!response.ok){
-        return;
-      }
-      setReviews( Array.isArray(data) ? data : []);
+      const response = await API.get(`/reviews/${restaurantData._id}`);
+      setReviews(Array.isArray(response.data) ? response.data : []);
     }catch(error){
     }
   }
@@ -219,18 +182,8 @@ useEffect (() =>{
 
 async function handleBookingStatusChange(id, newStatus){
   try{
-    const response = await fetch (`http://localhost:5000/api/bookings/${id}/status`,{
-      method:"PUT",
-      headers : {
-        "Content-Type" : "application/json",
-        Authorization: `Bearer ${token}`
-      },
-      body : JSON.stringify({status:newStatus})
-    });
-    if(!response.ok){
-      return;
-    }
-    const updatedBooking = await response.json ();
+    const response = await API.put(`/bookings/${id}/status`, { status: newStatus });
+    const updatedBooking = response.data;
     const updatedBookings = tableBookings.map((booking) => booking._id ===id ? updatedBooking : booking );
     setTableBookings(updatedBookings);
   }catch(error){
@@ -253,52 +206,49 @@ async function handleBookingStatusChange(id, newStatus){
       return;
     }
     const normalizedImageUrl = menuForm.imageUrl.trim()
-    ?(menuForm.imageUrl.startsWith("/")? menuForm.imageUrl : `/${menuForm.imageUrl}`)
-    : "";
+      ? (menuForm.imageUrl.startsWith("/") ? menuForm.imageUrl : `/${menuForm.imageUrl}`)
+      : "";
     const isEditing = Boolean(editingMenuId);
-    const url = isEditing
-    ? `http://localhost:5000/api/menu/item/${editingMenuId}`
-    : "http://localhost:5000/api/menu";
-    const method = isEditing ? "PUT" : "POST" ;
-  try{
-    const response = await fetch(url,{
-      method,
-      headers:{
-        "Content-Type":"application/json",
-        Authorization: `Bearer ${token}`
-      },
-      body: JSON.stringify({
-     
+    const payload = {
       name: menuForm.name,
       category: menuForm.category,
-      price: Number (menuForm.price),
+      price: Number(menuForm.price),
       imageUrl: normalizedImageUrl,
       description: menuForm.description
-      })
-    });
-  const savedItem = await response.json();
-if(!response.ok){
-  return ;
-}
-if(isEditing) {
-  setMenuItems((prev) =>
-    prev.map((item) => (item._id === editingMenuId ? savedItem : item ))
-  );
-}else{
-  setMenuItems((prev) => [savedItem, ...prev]);
-}
-    setMenuForm({
-      name: "",
-      category: "",
-      price: "",
-      imageUrl: "",
-      description: ""
-    });
-    setEditingMenuId(null);
-  } catch(error){
+    };
+
+    try {
+      const response = isEditing
+        ? await API.put(`/menu/item/${editingMenuId}`, payload)
+        : await API.post("/menu", payload);
+
+      const savedItem = response.data;
+      if (!savedItem) {
+        return;
+      }
+
+      if (isEditing) {
+        setMenuItems((prev) =>
+          prev.map((item) => (item._id === editingMenuId ? savedItem : item))
+        );
+      } else {
+        setMenuItems((prev) => [savedItem, ...prev]);
+      }
+
+      setMenuForm({
+        name: "",
+        category: "",
+        price: "",
+        imageUrl: "",
+        description: ""
+      });
+      setEditingMenuId(null);
+    } catch (error) {
+      console.error("Failed to save menu item:", error);
+    }
   }
-}
-function handleStartEditMenu(item){
+
+  function handleStartEditMenu(item){
   setEditingMenuId(item._id);
   setMenuForm({
     name: item.name || "",
@@ -320,21 +270,15 @@ function handleCancelEditMenu(){
 }
 async function handleToggleAvailability(menuId, nextAvailability){
 try{
-const response = 
-await fetch(`http://localhost:5000/api/menu/item/${menuId}/availability`,{
-        method :"PUT",
-        headers : {
-          "Content-Type" : "application/json",
-          Authorization : `Bearer ${token}`
-        },
-        body: JSON.stringify({ isAvailable : nextAvailability})
+const response = await API.put(`/menu/item/${menuId}/availability`, {
+        isAvailable: nextAvailability
       });
-      const updatedItem = await response.json();
-      if(!response.ok){
+      const updatedItem = response.data;
+      if (!updatedItem) {
         return;
       }
       setMenuItems((prev) =>
-        prev.map((item) => (item._id) === menuId ? updatedItem :item)
+        prev.map((item) => (item._id === menuId ? updatedItem : item))
       );
   }catch(error){
   }
@@ -352,18 +296,13 @@ await fetch(`http://localhost:5000/api/menu/item/${menuId}/availability`,{
   }
 async function handleFoodStatusChange ( id , newFoodStatus ){
   try {
-    const response = await fetch (`http://localhost:5000/api/bookings/${id}/food-status`,{
-      method : "PUT",
-      headers : {
-        "Content-Type" : "application/json",
-        Authorization : `Bearer ${token}`
-      },
-      body: JSON.stringify({foodStatus : newFoodStatus})
-  });
-  const updatedBooking = await response.json();
-  if(!response.ok){
-    return;
-  }
+    const response = await API.put(`/bookings/${id}/food-status`, {
+      foodStatus: newFoodStatus
+    });
+    const updatedBooking = response.data;
+    if (!updatedBooking) {
+      return;
+    }
   const updatedBookings = tableBookings.map((booking) =>
   booking._id === id ? updatedBooking : booking 
   );
@@ -373,16 +312,9 @@ async function handleFoodStatusChange ( id , newFoodStatus ){
 }
  async function handleApproveRoomBooking(bookingId) {
   try {
-    const response = await fetch(`http://localhost:5000/api/room-bookings/${bookingId}/approve`, {
-      method: "PUT",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`
-      }
-    });
- 
-    const updatedBooking = await response.json();
-    if (!response.ok) {
+    const response = await API.put(`/room-bookings/${bookingId}/approve`);
+    const updatedBooking = response.data;
+    if (!updatedBooking) {
       return;
     }
  
@@ -399,17 +331,11 @@ async function handleRejectRoomBooking(bookingId) {
     const rejectionReason = prompt("Please enter rejection reason:");
     if (!rejectionReason) return;
  
-    const response = await fetch(`http://localhost:5000/api/room-bookings/${bookingId}/reject`, {
-      method: "PUT",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`
-      },
-      body: JSON.stringify({ rejectionReason })
+    const response = await API.put(`/room-bookings/${bookingId}/reject`, {
+      rejectionReason
     });
- 
-    const updatedBooking = await response.json();
-    if (!response.ok) {
+    const updatedBooking = response.data;
+    if (!updatedBooking) {
       return;
     }
  

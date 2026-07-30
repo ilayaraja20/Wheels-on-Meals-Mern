@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import API from "../api/axios";
 import "./AdminDashboard.css";
 
 const sectionItems = [
@@ -32,25 +33,6 @@ function AdminDashboard() {
     lowRatedRestaurants: []
   });
 
-  const token = localStorage.getItem("token");
-
-  const fetchWithToken = async (url, options = {}) => {
-    const response = await fetch(url, {
-      ...options,
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-        ...(options.headers || {})
-      }
-    });
-
-    const data = await response.json();
-    if (!response.ok) {
-      throw new Error(data.message || "Request failed");
-    }
-    return data;
-  };
-
   const fetchAdminProfile = () => {
     try {
       const user = JSON.parse(localStorage.getItem("user") || "{}");
@@ -74,26 +56,26 @@ function AdminDashboard() {
         activityData,
         alertsData
       ] = await Promise.all([
-        fetchWithToken("http://localhost:5000/api/admin/overview"),
-        fetchWithToken("http://localhost:5000/api/admin/restaurants/pending"),
-        fetchWithToken("http://localhost:5000/api/admin/restaurants/approved"),
-        fetchWithToken("http://localhost:5000/api/admin/restaurants/rejected"),
-        fetchWithToken("http://localhost:5000/api/admin/bookings/table?limit=50"),
-        fetchWithToken("http://localhost:5000/api/admin/bookings/room?limit=50"),
-        fetchWithToken("http://localhost:5000/api/admin/reviews?limit=50"),
-        fetchWithToken("http://localhost:5000/api/admin/activity"),
-        fetchWithToken("http://localhost:5000/api/admin/alerts")
+        API.get("/admin/overview"),
+        API.get("/admin/restaurants/pending"),
+        API.get("/admin/restaurants/approved"),
+        API.get("/admin/restaurants/rejected"),
+        API.get("/admin/bookings/table?limit=50"),
+        API.get("/admin/bookings/room?limit=50"),
+        API.get("/admin/reviews?limit=50"),
+        API.get("/admin/activity"),
+        API.get("/admin/alerts")
       ]);
 
-      setOverview(overviewData);
-      setPendingRestaurants(Array.isArray(pendingData) ? pendingData : []);
-      setApprovedRestaurants(Array.isArray(approvedData) ? approvedData : []);
-      setRejectedRestaurants(Array.isArray(rejectedData) ? rejectedData : []);
-      setTableBookings(Array.isArray(tableBookingData) ? tableBookingData : []);
-      setRoomBookings(Array.isArray(roomBookingData) ? roomBookingData : []);
-      setReviews(Array.isArray(reviewsData) ? reviewsData : []);
-      setActivity(Array.isArray(activityData) ? activityData : []);
-      setAlerts(alertsData || {
+      setOverview(overviewData.data);
+      setPendingRestaurants(Array.isArray(pendingData.data) ? pendingData.data : []);
+      setApprovedRestaurants(Array.isArray(approvedData.data) ? approvedData.data : []);
+      setRejectedRestaurants(Array.isArray(rejectedData.data) ? rejectedData.data : []);
+      setTableBookings(Array.isArray(tableBookingData.data) ? tableBookingData.data : []);
+      setRoomBookings(Array.isArray(roomBookingData.data) ? roomBookingData.data : []);
+      setReviews(Array.isArray(reviewsData.data) ? reviewsData.data : []);
+      setActivity(Array.isArray(activityData.data) ? activityData.data : []);
+      setAlerts(alertsData.data || {
         stalePendingRestaurants: [],
         highCancellationOwners: [],
         lowRatedRestaurants: []
@@ -113,10 +95,7 @@ function AdminDashboard() {
 
   const handleApprove = async (restaurantId) => {
     try {
-      await fetchWithToken(`http://localhost:5000/api/admin/restaurants/${restaurantId}/approve`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" }
-      });
+      await API.put(`/admin/restaurants/${restaurantId}/approve`);
       await fetchDashboardData();
       alert("Restaurant approved successfully");
     } catch (error) {
@@ -129,9 +108,8 @@ function AdminDashboard() {
     if (!rejectedReason) return;
 
     try {
-      await fetchWithToken(`http://localhost:5000/api/admin/restaurants/${restaurantId}/reject`, {
-        method: "PUT",
-        body: JSON.stringify({ rejectedReason })
+      await API.put(`/admin/restaurants/${restaurantId}/reject`, {
+        rejectedReason
       });
       await fetchDashboardData();
       alert("Restaurant rejected successfully");
@@ -145,9 +123,7 @@ function AdminDashboard() {
     if (!shouldDelete) return;
 
     try {
-      await fetchWithToken(`http://localhost:5000/api/admin/reviews/${reviewId}`, {
-        method: "DELETE"
-      });
+      await API.delete(`/admin/reviews/${reviewId}`);
       setReviews((prev) => prev.filter((review) => review._id !== reviewId));
       alert("Review deleted");
     } catch (error) {
